@@ -41,6 +41,27 @@ def ejecutar_consulta(sql, parametros=None):
             conexion.close()
 
 
+def ejecutar_comando(sql, parametros=None):
+    """
+    Ejecuta comandos SQL que modifican la estructura o datos (ALTER, DROP, UPDATE)
+    y que NO devuelven ninguna fila de resultados.
+    """
+    conexion = None
+    try:
+        conexion = obtener_conexion()
+        with conexion:  # El 'with' asegura que se haga COMMIT automático de los cambios
+            with conexion.cursor() as cursor:
+                cursor.execute(sql, parametros)
+        print("Comando ejecutado con éxito.")
+        return True
+    except psycopg2.Error as error:
+        print(f"Error al ejecutar el comando estructural: {error}")
+        return False
+    finally:
+        if conexion is not None:
+            conexion.close()
+
+
 if __name__ == "__main__":
     try:
         conexion = obtener_conexion()
